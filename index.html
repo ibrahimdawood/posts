@@ -470,6 +470,68 @@
       border-radius: 12px;
       padding: 10px;
       margin-bottom: 10px;
+      transition: opacity 0.2s, border-color 0.2s;
+    }
+
+    .product-card.is-selected {
+      border-color: rgba(16, 185, 129, 0.55);
+      box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.18) inset;
+    }
+
+    .product-card.is-hidden {
+      opacity: 0.62;
+    }
+
+    .product-toolbar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: end;
+      margin-bottom: 10px;
+    }
+
+    .product-toolbar-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .product-toolbar-actions .btn {
+      padding: 6px 10px;
+      font-size: 11.5px;
+      flex: 1;
+      justify-content: center;
+    }
+
+    .product-summary {
+      font-size: 11.5px;
+      color: #86efac;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      border-radius: 9px;
+      padding: 7px 10px;
+      margin-bottom: 10px;
+      text-align: center;
+      font-weight: 700;
+    }
+
+    .select-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 800;
+      color: #e2e8f0;
+      user-select: none;
+    }
+
+    .select-toggle input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--brand-green);
+      cursor: pointer;
     }
 
     .product-head {
@@ -735,9 +797,35 @@
 
       <div class="section">
         <h2>
-          🛒 المنتجات والعروض (<span id="productCount">0</span>/6)
+          🛒 كتالوج المنتجات (<span id="productCount">0</span>)
           <button class="btn btn-secondary" id="addProductBtn" type="button" style="padding:5px 10px;font-size:12px;">+ إضافة منتج</button>
         </h2>
+        <div class="product-toolbar">
+          <label class="field" style="margin-bottom:0;">
+            بحث في المنتجات المسجلة
+            <input type="text" id="productSearch" placeholder="ابحث بالاسم..." />
+          </label>
+          <label class="field" style="margin-bottom:0;min-width:118px;">
+            عدد المنتجات في الصورة
+            <select id="maxInImage">
+              <option value="1">1 منتج</option>
+              <option value="2">2 منتج</option>
+              <option value="3">3 منتجات</option>
+              <option value="4" selected>4 منتجات</option>
+              <option value="6">6 منتجات</option>
+              <option value="8">8 منتجات</option>
+              <option value="9">9 منتجات</option>
+              <option value="12">12 منتج</option>
+              <option value="all">كل المحددة</option>
+            </select>
+          </label>
+        </div>
+        <div class="product-toolbar-actions">
+          <button class="btn btn-secondary" id="selectAllBtn" type="button">✓ اختيار الكل</button>
+          <button class="btn btn-secondary" id="deselectAllBtn" type="button">✕ إلغاء الكل</button>
+          <button class="btn btn-secondary" id="selectFirstBtn" type="button">أول العدد فقط</button>
+        </div>
+        <div class="product-summary" id="productSummary">المسجلة: 0 | المحددة: 0 | في الصورة: 0</div>
         <div id="productsEditor"></div>
       </div>
 
@@ -885,13 +973,57 @@
       delivery: 'توصيل سريع لباب البيت',
       address: 'شارع النيل - أمام الميدان الرئيسي',
       logoDataUrl: null,
+      maxInImage: '4',
       products: [
-        { name: 'زيت ذرة نقي 1 لتر', oldPrice: 95, newPrice: 75, unit: 'زجاجة', img: null },
-        { name: 'أرز مصري فاخر 5 كجم', oldPrice: 185, newPrice: 155, unit: 'شيكارة', img: null },
-        { name: 'لبن كامل الدسم 1 لتر', oldPrice: 52, newPrice: 44, unit: 'عبوة', img: null },
-        { name: 'مكرونة إيطالي 400 جم', oldPrice: 24, newPrice: 18, unit: 'كيس', img: null }
+        { name: 'زيت ذرة نقي 1 لتر', oldPrice: 95, newPrice: 75, unit: 'زجاجة', img: null, selected: true },
+        { name: 'أرز مصري فاخر 5 كجم', oldPrice: 185, newPrice: 155, unit: 'شيكارة', img: null, selected: true },
+        { name: 'لبن كامل الدسم 1 لتر', oldPrice: 52, newPrice: 44, unit: 'عبوة', img: null, selected: true },
+        { name: 'مكرونة إيطالي 400 جم', oldPrice: 24, newPrice: 18, unit: 'كيس', img: null, selected: true }
       ]
     };
+
+    let productSearchQuery = '';
+
+    function getSelectedProducts() {
+      return state.products.filter(p => p && p.selected !== false);
+    }
+
+    function getProductsToShow() {
+      const selected = getSelectedProducts();
+      const maxVal = state.maxInImage === undefined || state.maxInImage === null ? '4' : String(state.maxInImage);
+      if (maxVal === 'all') return selected;
+      const n = Math.max(1, parseInt(maxVal, 10) || 4);
+      return selected.slice(0, n);
+    }
+
+    function computeGrid(count, mode) {
+      if (count <= 1) return { cols: 1, rows: 1 };
+      if (count === 2) return { cols: 2, rows: 1 };
+      if (mode === 'cover') {
+        if (count <= 4) return { cols: 2, rows: 2 };
+        if (count <= 6) return { cols: 3, rows: 2 };
+        if (count <= 8) return { cols: 4, rows: 2 };
+        const cols = Math.ceil(Math.sqrt(count * 1.45));
+        return { cols, rows: Math.ceil(count / cols) };
+      }
+      if (count <= 4) return { cols: 2, rows: 2 };
+      if (count <= 6) return { cols: 3, rows: 2 };
+      if (count <= 9) return { cols: 3, rows: 3 };
+      const cols = Math.ceil(Math.sqrt(count));
+      return { cols, rows: Math.ceil(count / cols) };
+    }
+
+    function updateProductSummary() {
+      const total = state.products.length;
+      const selectedCount = getSelectedProducts().length;
+      const shownCount = getProductsToShow().length;
+      const countEl = document.getElementById('productCount');
+      if (countEl) countEl.textContent = total;
+      const sumEl = document.getElementById('productSummary');
+      if (sumEl) {
+        sumEl.textContent = `المسجلة: ${total} | المحددة: ${selectedCount} | المعروضة في الصورة: ${shownCount}`;
+      }
+    }
 
     const STORAGE_KEY = 'arwa_market_studio_v1';
     const GH_SETTINGS_KEY = 'arwa_market_gh_settings_v1';
@@ -1217,37 +1349,38 @@
       ctx.stroke();
 
       const disc = discountPercent(product.oldPrice, product.newPrice);
+      const mini = h < 210 || w < 210;
       if (disc > 0) {
-        const bw = compact ? 80 : 94;
-        const bh = compact ? 30 : 36;
-        roundRect(ctx, x + 12, y + 12, bw, bh, bh / 2);
+        const bw = mini ? 62 : (compact ? 80 : 94);
+        const bh = mini ? 24 : (compact ? 30 : 36);
+        roundRect(ctx, x + 8, y + 8, bw, bh, bh / 2);
         ctx.fillStyle = theme.accent;
         ctx.fill();
         ctx.fillStyle = '#ffffff';
-        ctx.font = `800 ${compact ? 16 : 19}px 'Cairo', sans-serif`;
+        ctx.font = `800 ${mini ? 13 : (compact ? 16 : 19)}px 'Cairo', sans-serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(`خصم ${disc}%`, x + 12 + bw / 2, y + 12 + bh / 2 + 1);
+        ctx.fillText(`-${disc}%`, x + 8 + bw / 2, y + 8 + bh / 2 + 1);
       }
 
       // Image zone
-      const imgZoneH = compact ? h * 0.45 : h * 0.48;
+      const imgZoneH = mini ? h * 0.42 : (compact ? h * 0.45 : h * 0.48);
       const imgCenterX = x + w / 2;
-      const imgCenterY = y + (compact ? 22 : 28) + imgZoneH / 2;
-      const maxImgW = w - (compact ? 30 : 44);
-      const maxImgH = imgZoneH - 8;
+      const imgCenterY = y + (mini ? 14 : (compact ? 22 : 28)) + imgZoneH / 2;
+      const maxImgW = w - (mini ? 18 : (compact ? 30 : 44));
+      const maxImgH = imgZoneH - 6;
 
       if (img) {
         const scale = Math.min(maxImgW / img.width, maxImgH / img.height);
         const dw = img.width * scale;
         const dh = img.height * scale;
         ctx.save();
-        roundRect(ctx, x + 12, y + 20, w - 24, imgZoneH, 12);
+        roundRect(ctx, x + 10, y + (mini ? 14 : 20), w - 20, imgZoneH, 10);
         ctx.clip();
         ctx.drawImage(img, imgCenterX - dw / 2, imgCenterY - dh / 2, dw, dh);
         ctx.restore();
       } else {
-        drawProductPlaceholder(imgCenterX, imgCenterY, Math.min(maxImgW, maxImgH) * 0.44, theme, product.name);
+        drawProductPlaceholder(imgCenterX, imgCenterY, Math.max(18, Math.min(maxImgW, maxImgH) * 0.44), theme, product.name);
       }
 
       // Name
@@ -1255,43 +1388,44 @@
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = theme.ink;
-      const nameSize = fitText(product.name || 'اسم المنتج', w - 28, '800', compact ? 22 : 27, 16);
+      const nameSize = fitText(product.name || 'اسم المنتج', w - (mini ? 16 : 28), '800', mini ? 18 : (compact ? 22 : 27), 13);
       ctx.font = `800 ${nameSize}px 'Cairo', sans-serif`;
-      const nameY = y + imgZoneH + (compact ? 42 : 54);
+      const nameY = y + imgZoneH + (mini ? 28 : (compact ? 42 : 54));
       ctx.fillText(product.name || 'اسم المنتج', x + w / 2, nameY);
 
-      if (product.unit) {
+      if (product.unit && !mini) {
         ctx.fillStyle = theme.muted;
         ctx.font = `600 ${compact ? 15 : 18}px 'Cairo', sans-serif`;
         ctx.fillText(product.unit, x + w / 2, nameY + (compact ? 24 : 29));
       }
 
       // Price strip
-      const pillH = compact ? 44 : 54;
-      const pillY = y + h - pillH - (compact ? 12 : 16);
-      roundRect(ctx, x + 14, pillY, w - 28, pillH, 14);
+      const pillH = mini ? 34 : (compact ? 44 : 54);
+      const pillY = y + h - pillH - (mini ? 8 : (compact ? 12 : 16));
+      roundRect(ctx, x + (mini ? 8 : 14), pillY, w - (mini ? 16 : 28), pillH, mini ? 10 : 14);
       ctx.fillStyle = theme.primary;
       ctx.fill();
 
+      const hasOld = Number(product.oldPrice) > Number(product.newPrice);
       ctx.fillStyle = theme.highlight;
-      ctx.font = `900 ${compact ? 25 : 31}px 'Cairo', sans-serif`;
+      ctx.font = `900 ${mini ? 19 : (compact ? 25 : 31)}px 'Cairo', sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(`${product.newPrice || 0} ج`, x + w / 2 - (product.oldPrice > product.newPrice ? 34 : 0), pillY + pillH / 2 + 1);
+      ctx.fillText(`${product.newPrice || 0} ج`, x + w / 2 - (hasOld ? (mini ? 24 : 34) : 0), pillY + pillH / 2 + 1);
 
-      if (Number(product.oldPrice) > Number(product.newPrice)) {
+      if (hasOld) {
         const oldText = `${product.oldPrice} ج`;
         ctx.fillStyle = '#e2e8f0';
-        ctx.font = `600 ${compact ? 17 : 20}px 'Cairo', sans-serif`;
-        const ox = x + w / 2 + (compact ? 48 : 58);
+        ctx.font = `600 ${mini ? 13 : (compact ? 17 : 20)}px 'Cairo', sans-serif`;
+        const ox = x + w / 2 + (mini ? 34 : (compact ? 48 : 58));
         const oy = pillY + pillH / 2 + 1;
         ctx.fillText(oldText, ox, oy);
         const tw = ctx.measureText(oldText).width;
         ctx.strokeStyle = theme.highlight;
-        ctx.lineWidth = 2.5;
+        ctx.lineWidth = mini ? 2 : 2.5;
         ctx.beginPath();
-        ctx.moveTo(ox - tw / 2 - 4, oy);
-        ctx.lineTo(ox + tw / 2 + 4, oy);
+        ctx.moveTo(ox - tw / 2 - 3, oy);
+        ctx.lineTo(ox + tw / 2 + 3, oy);
         ctx.stroke();
       }
 
@@ -1333,7 +1467,7 @@
 
       const theme = getTheme();
       const logoImg = await loadImage(state.logoDataUrl);
-      const productsToShow = state.products.slice(0, 4);
+      const productsToShow = getProductsToShow();
       const productImgs = await Promise.all(productsToShow.map(p => loadImage(p.img)));
 
       drawBackgroundPattern(W, H, theme);
@@ -1435,9 +1569,8 @@
       const count = productsToShow.length;
 
       if (count > 0) {
-        const cols = count === 1 ? 1 : 2;
-        const rows = count <= 2 ? 1 : 2;
-        const gap = 18;
+        const { cols, rows } = computeGrid(count, 'cover');
+        const gap = count > 6 ? 12 : 18;
         const cw = (gridW - gap * (cols - 1)) / cols;
         const ch = (gridH - gap * (rows - 1)) / rows;
 
@@ -1459,7 +1592,7 @@
 
       const theme = getTheme();
       const logoImg = await loadImage(state.logoDataUrl);
-      const productsToShow = state.products.slice(0, 6);
+      const productsToShow = getProductsToShow();
       const productImgs = await Promise.all(productsToShow.map(p => loadImage(p.img)));
 
       drawBackgroundPattern(W, H, theme);
@@ -1515,13 +1648,8 @@
       const count = productsToShow.length;
 
       if (count > 0) {
-        let cols = 2, rows = 2;
-        if (count === 1) { cols = 1; rows = 1; }
-        else if (count === 2) { cols = 2; rows = 1; }
-        else if (count <= 4) { cols = 2; rows = 2; }
-        else { cols = 3; rows = 2; }
-
-        const gap = 22;
+        const { cols, rows } = computeGrid(count, 'post');
+        const gap = count > 6 ? 14 : 22;
         const cw = (areaW - gap * (cols - 1)) / cols;
         const ch = (areaH - gap * (rows - 1)) / rows;
 
@@ -1530,7 +1658,7 @@
           const col = idx % cols;
           const cardX = areaX + col * (cw + gap);
           const cardY = areaY + r * (ch + gap);
-          drawProductCard(cardX, cardY, cw, ch, p, productImgs[idx], theme, cols === 3);
+          drawProductCard(cardX, cardY, cw, ch, p, productImgs[idx], theme, cols >= 3);
         });
       }
 
@@ -1559,11 +1687,12 @@
     }
 
     function updateCaption() {
+      const productsToShow = getProductsToShow();
       const lines = [
         `🔥 ${state.headline} في ${state.brandName}!`,
         `${state.badgeText ? `✨ ${state.badgeText} لفترة محدودة\n` : ''}${state.tagline}`,
         '',
-        ...state.products.map(p => {
+        ...productsToShow.map(p => {
           const d = discountPercent(p.oldPrice, p.newPrice);
           const oldTxt = Number(p.oldPrice) > Number(p.newPrice) ? ` بدل ${p.oldPrice} ج` : '';
           const discTxt = d > 0 ? ` (وفر ${d}%)` : '';
@@ -1581,6 +1710,7 @@
 
     async function render(touchTimestamp = true) {
       saveState(touchTimestamp);
+      updateProductSummary();
       updateCaption();
       if (state.mode === 'cover') await renderCover();
       else await renderPost();
@@ -1605,15 +1735,24 @@
 
     function renderProductsEditor() {
       const host = document.getElementById('productsEditor');
-      document.getElementById('productCount').textContent = state.products.length;
+      updateProductSummary();
       host.innerHTML = '';
 
+      const q = (productSearchQuery || '').trim().toLowerCase();
+
       state.products.forEach((p, idx) => {
+        if (q && !(p.name || '').toLowerCase().includes(q) && !(p.unit || '').toLowerCase().includes(q)) {
+          return;
+        }
+        const isSelected = p.selected !== false;
         const card = document.createElement('div');
-        card.className = 'product-card';
+        card.className = 'product-card ' + (isSelected ? 'is-selected' : 'is-hidden');
         card.innerHTML = `
           <div class="product-head">
-            <span>منتج #${idx + 1}</span>
+            <label class="select-toggle">
+              <input type="checkbox" data-sel="${idx}" ${isSelected ? 'checked' : ''} />
+              <span>منتج #${idx + 1} ${isSelected ? '(ظاهر)' : '(مخفي)'}</span>
+            </label>
             <button type="button" class="btn btn-danger" data-del="${idx}">حذف</button>
           </div>
           <label class="field">
@@ -1643,6 +1782,25 @@
           </div>
         `;
         host.appendChild(card);
+      });
+
+      if (!host.children.length) {
+        host.innerHTML = `<div style="text-align:center;color:var(--muted);font-size:13px;padding:14px;">لا توجد منتجات مطابقة للبحث.</div>`;
+      }
+
+      host.querySelectorAll('input[data-sel]').forEach(chk => {
+        chk.addEventListener('change', e => {
+          const i = Number(e.target.dataset.sel);
+          state.products[i].selected = e.target.checked;
+          const card = e.target.closest('.product-card');
+          if (card) {
+            card.classList.toggle('is-selected', e.target.checked);
+            card.classList.toggle('is-hidden', !e.target.checked);
+            const lbl = card.querySelector('.select-toggle span');
+            if (lbl) lbl.textContent = `منتج #${i + 1} ${e.target.checked ? '(ظاهر)' : '(مخفي)'}`;
+          }
+          render();
+        });
       });
 
       host.querySelectorAll('input[data-field]').forEach(inp => {
@@ -1717,14 +1875,50 @@
         });
       });
 
-      document.getElementById('addProductBtn').addEventListener('click', () => {
-        if (state.products.length >= 6) {
-          showToast('الحد الأقصى 6 منتجات في التصميم الواحد');
-          return;
-        }
-        state.products.push({ name: 'منتج جديد', oldPrice: 50, newPrice: 40, unit: 'قطعة', img: null });
+      const maxSel = document.getElementById('maxInImage');
+      if (maxSel) {
+        maxSel.value = String(state.maxInImage === undefined ? '4' : state.maxInImage);
+        maxSel.addEventListener('change', e => {
+          state.maxInImage = e.target.value;
+          render();
+          showToast('تم تحديث عدد المنتجات في الصورة ✓');
+        });
+      }
+
+      document.getElementById('productSearch').addEventListener('input', e => {
+        productSearchQuery = e.target.value;
+        renderProductsEditor();
+      });
+
+      document.getElementById('selectAllBtn').addEventListener('click', () => {
+        state.products.forEach(p => { p.selected = true; });
         renderProductsEditor();
         render();
+        showToast('تم تحديد كل المنتجات ✓');
+      });
+
+      document.getElementById('deselectAllBtn').addEventListener('click', () => {
+        state.products.forEach(p => { p.selected = false; });
+        renderProductsEditor();
+        render();
+        showToast('تم إلغاء تحديد الكل (المنتجات محفوظة)');
+      });
+
+      document.getElementById('selectFirstBtn').addEventListener('click', () => {
+        const val = state.maxInImage === 'all' ? state.products.length : (parseInt(state.maxInImage, 10) || 4);
+        state.products.forEach((p, idx) => { p.selected = idx < val; });
+        renderProductsEditor();
+        render();
+        showToast(`تم تحديد أول ${Math.min(val, state.products.length)} منتج فقط ✓`);
+      });
+
+      document.getElementById('addProductBtn').addEventListener('click', () => {
+        state.products.unshift({ name: 'منتج جديد', oldPrice: 50, newPrice: 40, unit: 'قطعة', img: null, selected: true });
+        productSearchQuery = '';
+        document.getElementById('productSearch').value = '';
+        renderProductsEditor();
+        render();
+        showToast('تم إضافة المنتج في أعلى الكتالوج ✓');
       });
 
       document.getElementById('logoUpload').addEventListener('change', e => {
@@ -1902,6 +2096,11 @@
       document.querySelectorAll('.tab-btn').forEach(b => {
         b.classList.toggle('active', b.dataset.mode === state.mode);
       });
+      const maxSel = document.getElementById('maxInImage');
+      if (maxSel) {
+        maxSel.value = String(state.maxInImage === undefined ? '4' : state.maxInImage);
+      }
+      updateProductSummary();
     }
 
     async function init() {
