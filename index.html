@@ -16,11 +16,16 @@
   <style>
     :root {
       --bg: #0f172a;
+      --bg-grad: linear-gradient(180deg, #0b1220 0%, #0f172a 100%);
+      --topbar-bg: rgba(17, 28, 51, 0.92);
       --panel: #111c33;
       --panel-soft: #172542;
+      --input-bg: #0b1220;
       --border: #263656;
       --text: #f8fafc;
+      --text-soft: #e2e8f0;
       --muted: #94a3b8;
+      --nav-bg: rgba(11, 18, 32, 0.96);
       --brand-green: #0f8a4b;
       --brand-green-dark: #095c32;
       --brand-orange: #f97316;
@@ -28,14 +33,29 @@
       --danger: #ef4444;
     }
 
+    html[data-ui-theme="light"] {
+      --bg: #f1f5f9;
+      --bg-grad: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+      --topbar-bg: rgba(255, 255, 255, 0.94);
+      --panel: #ffffff;
+      --panel-soft: #f1f5f9;
+      --input-bg: #f8fafc;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --text-soft: #1e293b;
+      --muted: #475569;
+      --nav-bg: rgba(255, 255, 255, 0.96);
+    }
+
     * { box-sizing: border-box; }
 
     body {
       margin: 0;
       font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
-      background: linear-gradient(180deg, #0b1220 0%, #0f172a 100%);
+      background: var(--bg-grad);
       color: var(--text);
       min-height: 100vh;
+      transition: background 0.2s, color 0.2s;
     }
 
     header.topbar {
@@ -45,7 +65,7 @@
       justify-content: space-between;
       gap: 12px;
       padding: 14px 22px;
-      background: rgba(17, 28, 51, 0.92);
+      background: var(--topbar-bg);
       border-bottom: 1px solid var(--border);
       position: sticky;
       top: 0;
@@ -88,7 +108,7 @@
     .tabs {
       display: flex;
       gap: 8px;
-      background: #0b1220;
+      background: var(--input-bg);
       padding: 4px;
       border-radius: 12px;
       border: 1px solid var(--border);
@@ -304,7 +324,7 @@
         grid-template-columns: repeat(4, 1fr);
         gap: 6px;
         padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
-        background: rgba(11, 18, 32, 0.96);
+        background: var(--nav-bg);
         border-top: 1px solid var(--border);
         backdrop-filter: blur(12px);
         z-index: 40;
@@ -389,7 +409,7 @@
       margin: 0 0 10px;
       font-size: 14px;
       font-weight: 800;
-      color: #e2e8f0;
+      color: var(--text-soft);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -413,7 +433,7 @@
     label.field input[type="text"],
     label.field input[type="number"],
     label.field select {
-      background: #0b1220;
+      background: var(--input-bg);
       border: 1px solid var(--border);
       color: var(--text);
       border-radius: 9px;
@@ -437,7 +457,7 @@
 
     .theme-chip {
       border: 1px solid var(--border);
-      background: #0b1220;
+      background: var(--input-bg);
       color: var(--text);
       padding: 8px 10px;
       border-radius: 10px;
@@ -465,12 +485,190 @@
     }
 
     .product-card {
-      background: #0b1220;
+      background: var(--input-bg);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 10px;
+      padding: 12px;
       margin-bottom: 10px;
       transition: opacity 0.2s, border-color 0.2s;
+    }
+
+    .product-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .product-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s, opacity 0.15s;
+    }
+
+    .product-row:hover {
+      border-color: var(--brand-green);
+    }
+
+    .product-row.is-selected {
+      border-color: rgba(16, 185, 129, 0.55);
+    }
+
+    .product-row.is-hidden {
+      opacity: 0.6;
+    }
+
+    .product-row input[type="checkbox"] {
+      width: 19px;
+      height: 19px;
+      accent-color: var(--brand-green);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .row-thumb {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      object-fit: cover;
+      background: var(--panel-soft);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      color: var(--brand-green);
+      font-size: 18px;
+      overflow: hidden;
+    }
+
+    .row-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .row-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .row-name {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .row-meta {
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-top: 2px;
+    }
+
+    .row-price {
+      color: var(--brand-green);
+      font-weight: 800;
+    }
+
+    .row-arrow {
+      color: var(--muted);
+      font-size: 16px;
+      font-weight: 900;
+      padding: 0 2px;
+    }
+
+    .detail-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 8px 0 10px;
+    }
+
+    .gallery-item {
+      position: relative;
+      border-radius: 10px;
+      overflow: hidden;
+      aspect-ratio: 1 / 1;
+      border: 2px solid var(--border);
+      background: var(--panel-soft);
+      cursor: pointer;
+    }
+
+    .gallery-item.active {
+      border-color: var(--brand-green);
+      box-shadow: 0 0 0 2px rgba(15, 138, 75, 0.25);
+    }
+
+    .gallery-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .gallery-badge {
+      position: absolute;
+      bottom: 4px;
+      right: 4px;
+      background: var(--brand-green);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 999px;
+    }
+
+    .gallery-del {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(239, 68, 68, 0.92);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      line-height: 1;
+    }
+
+    .ui-toggle-btn {
+      background: var(--panel-soft);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 15px;
+      cursor: pointer;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .product-card.is-selected {
@@ -618,11 +816,11 @@
 
     .caption-box {
       width: 100%;
-      background: #0b1220;
+      background: var(--input-bg);
       border: 1px solid var(--border);
+      color: var(--text-soft);
       border-radius: 10px;
       padding: 10px 12px;
-      color: #e2e8f0;
       font-family: inherit;
       font-size: 13px;
       line-height: 1.7;
@@ -723,7 +921,10 @@
           <p>عدّل المنتجات والأسعار وحمّل الغلاف أو البوست بجودة عالية لفيسبوك</p>
         </div>
       </div>
-      <span class="save-status" id="saveStatusMobile" style="display:none;">● محفوظ</span>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <span class="save-status" id="saveStatusMobile" style="display:none;">● محفوظ</span>
+        <button class="ui-toggle-btn" id="uiThemeToggleMobile" type="button" title="وضع ليلي / نهاري">☀️</button>
+      </div>
     </div>
 
     <div class="tabs">
@@ -732,6 +933,7 @@
     </div>
 
     <div class="top-actions">
+      <button class="ui-toggle-btn" id="uiThemeToggle" type="button" title="وضع ليلي / نهاري">☀️</button>
       <span class="save-status" id="saveStatus">● محفوظ تلقائيًا</span>
       <button class="btn btn-secondary" id="syncModalBtn">☁️ حفظ على الموقع</button>
       <button class="btn btn-secondary" id="exportDataBtn">💾 تحميل نسخة</button>
@@ -983,6 +1185,49 @@
     };
 
     let productSearchQuery = '';
+    let activeProductIdx = null;
+    const UI_THEME_KEY = 'arwa_market_ui_theme_v1';
+
+    function getProductImages(p) {
+      if (!p) return [];
+      if (Array.isArray(p.images) && p.images.length) return p.images.filter(Boolean);
+      if (p.img) return [p.img];
+      return [];
+    }
+
+    function getActiveProductImage(p) {
+      const imgs = getProductImages(p);
+      if (!imgs.length) return null;
+      const idx = Number(p.activeImageIndex) || 0;
+      return imgs[idx] || imgs[0];
+    }
+
+    function normalizeProduct(p) {
+      const imgs = getProductImages(p);
+      return {
+        ...p,
+        images: imgs,
+        img: imgs[Number(p.activeImageIndex) || 0] || imgs[0] || null,
+        activeImageIndex: Math.min(Math.max(0, Number(p.activeImageIndex) || 0), Math.max(0, imgs.length - 1)),
+        selected: p.selected !== false
+      };
+    }
+
+    function applyUiTheme(theme) {
+      const mode = theme === 'light' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-ui-theme', mode);
+      localStorage.setItem(UI_THEME_KEY, mode);
+      const ico = mode === 'light' ? '🌙' : '☀️';
+      const b1 = document.getElementById('uiThemeToggle');
+      const b2 = document.getElementById('uiThemeToggleMobile');
+      if (b1) b1.textContent = ico;
+      if (b2) b2.textContent = ico;
+    }
+
+    function toggleUiTheme() {
+      const cur = document.documentElement.getAttribute('data-ui-theme') === 'light' ? 'light' : 'dark';
+      applyUiTheme(cur === 'light' ? 'dark' : 'light');
+    }
 
     function getSelectedProducts() {
       return state.products.filter(p => p && p.selected !== false);
@@ -1333,7 +1578,7 @@
       ctx.restore();
     }
 
-    function drawProductCard(x, y, w, h, product, img, theme, compact = false) {
+    function drawProductCard(x, y, w, h, product, img, theme, compact = false, heroMode = false) {
       ctx.save();
       roundRect(ctx, x, y, w, h, compact ? 18 : 22);
       ctx.fillStyle = theme.cardBg;
@@ -1349,38 +1594,42 @@
       ctx.stroke();
 
       const disc = discountPercent(product.oldPrice, product.newPrice);
-      const mini = h < 210 || w < 210;
+      const mini = !heroMode && (h < 210 || w < 210);
       if (disc > 0) {
-        const bw = mini ? 62 : (compact ? 80 : 94);
-        const bh = mini ? 24 : (compact ? 30 : 36);
-        roundRect(ctx, x + 8, y + 8, bw, bh, bh / 2);
+        const bw = heroMode ? 124 : (mini ? 62 : (compact ? 80 : 94));
+        const bh = heroMode ? 46 : (mini ? 24 : (compact ? 30 : 36));
+        roundRect(ctx, x + (heroMode ? 18 : 8), y + (heroMode ? 18 : 8), bw, bh, bh / 2);
         ctx.fillStyle = theme.accent;
         ctx.fill();
         ctx.fillStyle = '#ffffff';
-        ctx.font = `800 ${mini ? 13 : (compact ? 16 : 19)}px 'Cairo', sans-serif`;
+        ctx.font = `800 ${heroMode ? 24 : (mini ? 13 : (compact ? 16 : 19))}px 'Cairo', sans-serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(`-${disc}%`, x + 8 + bw / 2, y + 8 + bh / 2 + 1);
+        ctx.fillText(heroMode ? `خصم ${disc}%` : `-${disc}%`, x + (heroMode ? 18 : 8) + bw / 2, y + (heroMode ? 18 : 8) + bh / 2 + 1);
       }
 
-      // Image zone
-      const imgZoneH = mini ? h * 0.42 : (compact ? h * 0.45 : h * 0.48);
+      // Image zone — dynamically enlarged to fill space when 1 or 2 products
+      const imgPadTop = heroMode ? 14 : (mini ? 14 : (compact ? 22 : 28));
+      const imgPadSide = heroMode ? 14 : (mini ? 10 : 12);
+      const imgZoneH = heroMode ? h * 0.64 : (mini ? h * 0.42 : (compact ? h * 0.45 : h * 0.48));
       const imgCenterX = x + w / 2;
-      const imgCenterY = y + (mini ? 14 : (compact ? 22 : 28)) + imgZoneH / 2;
-      const maxImgW = w - (mini ? 18 : (compact ? 30 : 44));
-      const maxImgH = imgZoneH - 6;
+      const imgCenterY = y + imgPadTop + imgZoneH / 2;
+      const maxImgW = w - imgPadSide * 2;
+      const maxImgH = imgZoneH;
 
       if (img) {
-        const scale = Math.min(maxImgW / img.width, maxImgH / img.height);
+        const scale = heroMode
+          ? Math.min(maxImgW / img.width, maxImgH / img.height)
+          : Math.min(maxImgW / img.width, maxImgH / img.height);
         const dw = img.width * scale;
         const dh = img.height * scale;
         ctx.save();
-        roundRect(ctx, x + 10, y + (mini ? 14 : 20), w - 20, imgZoneH, 10);
+        roundRect(ctx, x + imgPadSide, y + imgPadTop, maxImgW, imgZoneH, heroMode ? 16 : 10);
         ctx.clip();
         ctx.drawImage(img, imgCenterX - dw / 2, imgCenterY - dh / 2, dw, dh);
         ctx.restore();
       } else {
-        drawProductPlaceholder(imgCenterX, imgCenterY, Math.max(18, Math.min(maxImgW, maxImgH) * 0.44), theme, product.name);
+        drawProductPlaceholder(imgCenterX, imgCenterY, Math.max(18, Math.min(maxImgW, maxImgH) * 0.42), theme, product.name);
       }
 
       // Name
@@ -1388,44 +1637,44 @@
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = theme.ink;
-      const nameSize = fitText(product.name || 'اسم المنتج', w - (mini ? 16 : 28), '800', mini ? 18 : (compact ? 22 : 27), 13);
+      const nameSize = fitText(product.name || 'اسم المنتج', w - (mini ? 16 : 28), '800', heroMode ? 36 : (mini ? 18 : (compact ? 22 : 27)), 13);
       ctx.font = `800 ${nameSize}px 'Cairo', sans-serif`;
-      const nameY = y + imgZoneH + (mini ? 28 : (compact ? 42 : 54));
+      const nameY = y + imgPadTop + imgZoneH + (heroMode ? 38 : (mini ? 16 : (compact ? 22 : 28)));
       ctx.fillText(product.name || 'اسم المنتج', x + w / 2, nameY);
 
       if (product.unit && !mini) {
         ctx.fillStyle = theme.muted;
-        ctx.font = `600 ${compact ? 15 : 18}px 'Cairo', sans-serif`;
-        ctx.fillText(product.unit, x + w / 2, nameY + (compact ? 24 : 29));
+        ctx.font = `600 ${heroMode ? 22 : (compact ? 15 : 18)}px 'Cairo', sans-serif`;
+        ctx.fillText(product.unit, x + w / 2, nameY + (heroMode ? 36 : (compact ? 24 : 29)));
       }
 
       // Price strip
-      const pillH = mini ? 34 : (compact ? 44 : 54);
-      const pillY = y + h - pillH - (mini ? 8 : (compact ? 12 : 16));
-      roundRect(ctx, x + (mini ? 8 : 14), pillY, w - (mini ? 16 : 28), pillH, mini ? 10 : 14);
+      const pillH = heroMode ? 70 : (mini ? 34 : (compact ? 44 : 54));
+      const pillY = y + h - pillH - (heroMode ? 18 : (mini ? 8 : (compact ? 12 : 16)));
+      roundRect(ctx, x + (mini ? 8 : 14), pillY, w - (mini ? 16 : 28), pillH, heroMode ? 18 : (mini ? 10 : 14));
       ctx.fillStyle = theme.primary;
       ctx.fill();
 
       const hasOld = Number(product.oldPrice) > Number(product.newPrice);
       ctx.fillStyle = theme.highlight;
-      ctx.font = `900 ${mini ? 19 : (compact ? 25 : 31)}px 'Cairo', sans-serif`;
+      ctx.font = `900 ${heroMode ? 42 : (mini ? 19 : (compact ? 25 : 31))}px 'Cairo', sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(`${product.newPrice || 0} ج`, x + w / 2 - (hasOld ? (mini ? 24 : 34) : 0), pillY + pillH / 2 + 1);
+      ctx.fillText(`${product.newPrice || 0} ج`, x + w / 2 - (hasOld ? (heroMode ? 52 : (mini ? 24 : 34)) : 0), pillY + pillH / 2 + 1);
 
       if (hasOld) {
         const oldText = `${product.oldPrice} ج`;
         ctx.fillStyle = '#e2e8f0';
-        ctx.font = `600 ${mini ? 13 : (compact ? 17 : 20)}px 'Cairo', sans-serif`;
-        const ox = x + w / 2 + (mini ? 34 : (compact ? 48 : 58));
+        ctx.font = `600 ${heroMode ? 26 : (mini ? 13 : (compact ? 17 : 20))}px 'Cairo', sans-serif`;
+        const ox = x + w / 2 + (heroMode ? 78 : (mini ? 34 : (compact ? 48 : 58)));
         const oy = pillY + pillH / 2 + 1;
         ctx.fillText(oldText, ox, oy);
         const tw = ctx.measureText(oldText).width;
         ctx.strokeStyle = theme.highlight;
-        ctx.lineWidth = mini ? 2 : 2.5;
+        ctx.lineWidth = heroMode ? 3.5 : (mini ? 2 : 2.5);
         ctx.beginPath();
-        ctx.moveTo(ox - tw / 2 - 3, oy);
-        ctx.lineTo(ox + tw / 2 + 3, oy);
+        ctx.moveTo(ox - tw / 2 - 4, oy);
+        ctx.lineTo(ox + tw / 2 + 4, oy);
         ctx.stroke();
       }
 
@@ -1468,7 +1717,7 @@
       const theme = getTheme();
       const logoImg = await loadImage(state.logoDataUrl);
       const productsToShow = getProductsToShow();
-      const productImgs = await Promise.all(productsToShow.map(p => loadImage(p.img)));
+      const productImgs = await Promise.all(productsToShow.map(p => loadImage(getActiveProductImage(p))));
 
       drawBackgroundPattern(W, H, theme);
 
@@ -1579,7 +1828,7 @@
           const col = idx % cols;
           const cardX = gridX + col * (cw + gap);
           const cardY = gridY + r * (ch + gap);
-          drawProductCard(cardX, cardY, cw, ch, p, productImgs[idx], theme, true);
+          drawProductCard(cardX, cardY, cw, ch, p, productImgs[idx], theme, true, count <= 2);
         });
       }
     }
@@ -1593,7 +1842,7 @@
       const theme = getTheme();
       const logoImg = await loadImage(state.logoDataUrl);
       const productsToShow = getProductsToShow();
-      const productImgs = await Promise.all(productsToShow.map(p => loadImage(p.img)));
+      const productImgs = await Promise.all(productsToShow.map(p => loadImage(getActiveProductImage(p))));
 
       drawBackgroundPattern(W, H, theme);
 
@@ -1658,7 +1907,7 @@
           const col = idx % cols;
           const cardX = areaX + col * (cw + gap);
           const cardY = areaY + r * (ch + gap);
-          drawProductCard(cardX, cardY, cw, ch, p, productImgs[idx], theme, cols >= 3);
+          drawProductCard(cardX, cardY, cw, ch, p, productImgs[idx], theme, cols >= 3, count <= 2);
         });
       }
 
@@ -1735,9 +1984,152 @@
 
     function renderProductsEditor() {
       const host = document.getElementById('productsEditor');
+      state.products = state.products.map(normalizeProduct);
       updateProductSummary();
       host.innerHTML = '';
 
+      // If a product is opened, render the dedicated Product Detail View
+      if (activeProductIdx !== null && state.products[activeProductIdx]) {
+        const idx = activeProductIdx;
+        const p = state.products[idx];
+        const imgs = getProductImages(p);
+        const curImgIdx = Math.min(Number(p.activeImageIndex) || 0, Math.max(0, imgs.length - 1));
+
+        const detail = document.createElement('div');
+        detail.className = 'product-card is-selected';
+        detail.innerHTML = `
+          <div class="detail-header">
+            <button type="button" class="btn btn-secondary" id="backToListBtn" style="padding:6px 12px;font-size:12px;">← رجوع للقائمة</button>
+            <button type="button" class="btn btn-danger" id="detailDeleteBtn">حذف المنتج</button>
+          </div>
+          <label class="select-toggle" style="margin-bottom:10px;">
+            <input type="checkbox" id="detailSelectedChk" ${p.selected !== false ? 'checked' : ''} />
+            <span>إظهار المنتج في التصميم والكابشن</span>
+          </label>
+          <label class="field">
+            اسم المنتج
+            <input type="text" id="detailName" value="${escapeHtml(p.name)}" />
+          </label>
+          <div class="grid-2">
+            <label class="field">
+              السعر قبل (ج)
+              <input type="number" min="0" id="detailOldPrice" value="${p.oldPrice}" />
+            </label>
+            <label class="field">
+              السعر بعد (ج)
+              <input type="number" min="0" id="detailNewPrice" value="${p.newPrice}" />
+            </label>
+          </div>
+          <label class="field">
+            الوحدة (مثال: 1 لتر / كجم / عبوة)
+            <input type="text" id="detailUnit" value="${escapeHtml(p.unit || '')}" />
+          </label>
+          <div style="margin-top:8px;">
+            <div style="font-size:12px;font-weight:800;color:var(--muted);margin-bottom:6px;">
+              صور المنتج (${imgs.length}) — اضغط على أي صورة لجعلها الأساسية في التصميم
+            </div>
+            <div class="gallery-grid" id="detailGallery"></div>
+            <label class="file-btn" style="width:100%;">
+              ➕ إضافة صور للمنتج (يمكن اختيار أكثر من صورة)
+              <input type="file" accept="image/*" multiple hidden id="detailImgsUpload" />
+            </label>
+          </div>
+        `;
+        host.appendChild(detail);
+
+        const gallery = detail.querySelector('#detailGallery');
+        if (!imgs.length) {
+          gallery.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:var(--muted);font-size:12px;padding:12px;border:1px dashed var(--border);border-radius:10px;">لا توجد صور مرفوعة لهذا المنتج بعد</div>`;
+        } else {
+          imgs.forEach((src, imgIdx) => {
+            const tile = document.createElement('div');
+            tile.className = 'gallery-item' + (imgIdx === curImgIdx ? ' active' : '');
+            tile.innerHTML = `
+              <img src="${src}" alt="صورة ${imgIdx + 1}" />
+              ${imgIdx === curImgIdx ? `<span class="gallery-badge">أساسية ★</span>` : ''}
+              <button type="button" class="gallery-del" data-del-img="${imgIdx}" title="حذف الصورة">×</button>
+            `;
+            tile.addEventListener('click', e => {
+              if (e.target.closest('[data-del-img]')) return;
+              state.products[idx].activeImageIndex = imgIdx;
+              state.products[idx].img = state.products[idx].images[imgIdx];
+              renderProductsEditor();
+              render();
+              showToast('تم اختيار الصورة الأساسية ✓');
+            });
+            tile.querySelector('[data-del-img]').addEventListener('click', e => {
+              e.stopPropagation();
+              state.products[idx].images.splice(imgIdx, 1);
+              if (state.products[idx].activeImageIndex >= state.products[idx].images.length) {
+                state.products[idx].activeImageIndex = Math.max(0, state.products[idx].images.length - 1);
+              }
+              state.products[idx].img = state.products[idx].images[state.products[idx].activeImageIndex] || null;
+              renderProductsEditor();
+              render();
+            });
+            gallery.appendChild(tile);
+          });
+        }
+
+        detail.querySelector('#backToListBtn').addEventListener('click', () => {
+          activeProductIdx = null;
+          renderProductsEditor();
+        });
+        detail.querySelector('#detailDeleteBtn').addEventListener('click', () => {
+          if (!confirm('هل تريد حذف هذا المنتج نهائيًا؟')) return;
+          state.products.splice(idx, 1);
+          activeProductIdx = null;
+          renderProductsEditor();
+          render();
+        });
+        detail.querySelector('#detailSelectedChk').addEventListener('change', e => {
+          state.products[idx].selected = e.target.checked;
+          render();
+        });
+        detail.querySelector('#detailName').addEventListener('input', e => {
+          state.products[idx].name = e.target.value;
+          render();
+        });
+        detail.querySelector('#detailOldPrice').addEventListener('input', e => {
+          state.products[idx].oldPrice = Number(e.target.value);
+          render();
+        });
+        detail.querySelector('#detailNewPrice').addEventListener('input', e => {
+          state.products[idx].newPrice = Number(e.target.value);
+          render();
+        });
+        detail.querySelector('#detailUnit').addEventListener('input', e => {
+          state.products[idx].unit = e.target.value;
+          render();
+        });
+        detail.querySelector('#detailImgsUpload').addEventListener('change', e => {
+          const files = Array.from(e.target.files || []);
+          if (!files.length) return;
+          let loaded = 0;
+          files.forEach(file => {
+            const reader = new FileReader();
+            reader.onload = () => {
+              state.products[idx].images.push(reader.result);
+              if (state.products[idx].images.length === 1) {
+                state.products[idx].activeImageIndex = 0;
+              }
+              state.products[idx].img = state.products[idx].images[state.products[idx].activeImageIndex] || null;
+              loaded++;
+              if (loaded === files.length) {
+                renderProductsEditor();
+                render();
+                showToast(`تم إضافة ${files.length} صورة للمنتج ✓`);
+              }
+            };
+            reader.readAsDataURL(file);
+          });
+        });
+        return;
+      }
+
+      // List view
+      const list = document.createElement('div');
+      list.className = 'product-list';
       const q = (productSearchQuery || '').trim().toLowerCase();
 
       state.products.forEach((p, idx) => {
@@ -1745,106 +2137,47 @@
           return;
         }
         const isSelected = p.selected !== false;
-        const card = document.createElement('div');
-        card.className = 'product-card ' + (isSelected ? 'is-selected' : 'is-hidden');
-        card.innerHTML = `
-          <div class="product-head">
-            <label class="select-toggle">
-              <input type="checkbox" data-sel="${idx}" ${isSelected ? 'checked' : ''} />
-              <span>منتج #${idx + 1} ${isSelected ? '(ظاهر)' : '(مخفي)'}</span>
-            </label>
-            <button type="button" class="btn btn-danger" data-del="${idx}">حذف</button>
+        const activeImg = getActiveProductImage(p);
+        const imgsCount = getProductImages(p).length;
+        const disc = discountPercent(p.oldPrice, p.newPrice);
+        const row = document.createElement('div');
+        row.className = 'product-row ' + (isSelected ? 'is-selected' : 'is-hidden');
+        row.innerHTML = `
+          <input type="checkbox" data-sel="${idx}" ${isSelected ? 'checked' : ''} title="إظهار / إخفاء في الصورة" />
+          <div class="row-thumb">
+            ${activeImg ? `<img src="${activeImg}" alt="" />` : escapeHtml((p.name || 'م').trim().charAt(0))}
           </div>
-          <label class="field">
-            اسم المنتج
-            <input type="text" data-idx="${idx}" data-field="name" value="${escapeHtml(p.name)}" />
-          </label>
-          <div class="grid-2">
-            <label class="field">
-              السعر قبل (ج)
-              <input type="number" min="0" data-idx="${idx}" data-field="oldPrice" value="${p.oldPrice}" />
-            </label>
-            <label class="field">
-              السعر بعد (ج)
-              <input type="number" min="0" data-idx="${idx}" data-field="newPrice" value="${p.newPrice}" />
-            </label>
+          <div class="row-info">
+            <div class="row-name">${escapeHtml(p.name || 'منتج بدون اسم')}</div>
+            <div class="row-meta">
+              <span class="row-price">${p.newPrice || 0} ج</span>
+              ${disc > 0 ? `<span style="color:#f97316;font-weight:700;">-${disc}%</span>` : ''}
+              <span>📷 ${imgsCount}</span>
+            </div>
           </div>
-          <label class="field">
-            الوحدة (مثال: 1 لتر / كجم / عبوة)
-            <input type="text" data-idx="${idx}" data-field="unit" value="${escapeHtml(p.unit || '')}" />
-          </label>
-          <div class="file-row">
-            <label class="file-btn">
-              ${p.img ? '✓ تغيير صورة المنتج' : '🖼 رفع صورة المنتج'}
-              <input type="file" accept="image/*" hidden data-img="${idx}" />
-            </label>
-            ${p.img ? `<button type="button" class="btn btn-danger" data-clear-img="${idx}">مسح الصورة</button>` : ''}
-          </div>
+          <span class="row-arrow">‹</span>
         `;
-        host.appendChild(card);
+
+        row.querySelector('input[data-sel]').addEventListener('click', e => e.stopPropagation());
+        row.querySelector('input[data-sel]').addEventListener('change', e => {
+          state.products[idx].selected = e.target.checked;
+          row.classList.toggle('is-selected', e.target.checked);
+          row.classList.toggle('is-hidden', !e.target.checked);
+          render();
+        });
+
+        row.addEventListener('click', () => {
+          activeProductIdx = idx;
+          renderProductsEditor();
+        });
+
+        list.appendChild(row);
       });
 
-      if (!host.children.length) {
-        host.innerHTML = `<div style="text-align:center;color:var(--muted);font-size:13px;padding:14px;">لا توجد منتجات مطابقة للبحث.</div>`;
+      if (!list.children.length) {
+        list.innerHTML = `<div style="text-align:center;color:var(--muted);font-size:13px;padding:14px;">لا توجد منتجات مطابقة للبحث.</div>`;
       }
-
-      host.querySelectorAll('input[data-sel]').forEach(chk => {
-        chk.addEventListener('change', e => {
-          const i = Number(e.target.dataset.sel);
-          state.products[i].selected = e.target.checked;
-          const card = e.target.closest('.product-card');
-          if (card) {
-            card.classList.toggle('is-selected', e.target.checked);
-            card.classList.toggle('is-hidden', !e.target.checked);
-            const lbl = card.querySelector('.select-toggle span');
-            if (lbl) lbl.textContent = `منتج #${i + 1} ${e.target.checked ? '(ظاهر)' : '(مخفي)'}`;
-          }
-          render();
-        });
-      });
-
-      host.querySelectorAll('input[data-field]').forEach(inp => {
-        inp.addEventListener('input', e => {
-          const i = Number(e.target.dataset.idx);
-          const f = e.target.dataset.field;
-          state.products[i][f] = e.target.type === 'number' ? Number(e.target.value) : e.target.value;
-          render();
-        });
-      });
-
-      host.querySelectorAll('button[data-del]').forEach(btn => {
-        btn.addEventListener('click', e => {
-          const i = Number(e.target.dataset.del);
-          state.products.splice(i, 1);
-          renderProductsEditor();
-          render();
-        });
-      });
-
-      host.querySelectorAll('input[data-img]').forEach(inp => {
-        inp.addEventListener('change', e => {
-          const file = e.target.files[0];
-          if (!file) return;
-          const i = Number(e.target.dataset.img);
-          const reader = new FileReader();
-          reader.onload = () => {
-            state.products[i].img = reader.result;
-            renderProductsEditor();
-            render();
-            showToast('تم إضافة صورة المنتج ✓');
-          };
-          reader.readAsDataURL(file);
-        });
-      });
-
-      host.querySelectorAll('button[data-clear-img]').forEach(btn => {
-        btn.addEventListener('click', e => {
-          const i = Number(e.target.dataset.clearImg);
-          state.products[i].img = null;
-          renderProductsEditor();
-          render();
-        });
-      });
+      host.appendChild(list);
     }
 
     function escapeHtml(str) {
@@ -1912,13 +2245,17 @@
         showToast(`تم تحديد أول ${Math.min(val, state.products.length)} منتج فقط ✓`);
       });
 
+      document.getElementById('uiThemeToggle').addEventListener('click', toggleUiTheme);
+      document.getElementById('uiThemeToggleMobile').addEventListener('click', toggleUiTheme);
+
       document.getElementById('addProductBtn').addEventListener('click', () => {
-        state.products.unshift({ name: 'منتج جديد', oldPrice: 50, newPrice: 40, unit: 'قطعة', img: null, selected: true });
+        state.products.unshift({ name: 'منتج جديد', oldPrice: 50, newPrice: 40, unit: 'قطعة', img: null, images: [], activeImageIndex: 0, selected: true });
         productSearchQuery = '';
         document.getElementById('productSearch').value = '';
+        activeProductIdx = 0;
         renderProductsEditor();
         render();
-        showToast('تم إضافة المنتج في أعلى الكتالوج ✓');
+        showToast('تم إضافة المنتج — افتح التفاصيل لتعديله ✓');
       });
 
       document.getElementById('logoUpload').addEventListener('change', e => {
@@ -2104,6 +2441,7 @@
     }
 
     async function init() {
+      applyUiTheme(localStorage.getItem(UI_THEME_KEY) || 'dark');
       renderThemes();
       renderProductsEditor();
       bindInputs();
