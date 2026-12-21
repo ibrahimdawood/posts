@@ -1,0 +1,20 @@
+{
+  "name": "أروى ماركت - استوديو التصميم",
+  "short_name": "أروى ماركت",
+  "description": "استوديو تعديل المنتجات والأسعار وتصميم غلاف وبوستات فيسبوك لأروى ماركت مع حفظ واسترجاع البيانات.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0f172a",
+  "theme_color": "#0f8a4b",
+  "icons": [
+    {
+      "src": "./arwa-logo-icon.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}
