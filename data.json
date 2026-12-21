@@ -1,0 +1,23 @@
+{
+  "app": "arwa-market-studio",
+  "version": 1,
+  "updatedAt": "2026-12-21T13:50:00.000Z",
+  "data": {
+    "mode": "cover",
+    "themeId": "fresh",
+    "brandName": "أروى ماركت",
+    "tagline": "كل احتياجات بيتك.. طازة وبأحسن سعر",
+    "headline": "عروض الأسبوع القوية",
+    "badgeText": "خصم حتى 35%",
+    "phone": "0100 000 0000",
+    "delivery": "توصيل سريع لباب البيت",
+    "address": "شارع النيل - أمام الميدان الرئيسي",
+    "logoDataUrl": null,
+    "products": [
+      { "name": "زيت ذرة نقي 1 لتر", "oldPrice": 95, "newPrice": 75, "unit": "زجاجة", "img": null },
+      { "name": "أرز مصري فاخر 5 كجم", "oldPrice": 185, "newPrice": 155, "unit": "شيكارة", "img": null },
+      { "name": "لبن كامل الدسم 1 لتر", "oldPrice": 52, "newPrice": 44, "unit": "عبوة", "img": null },
+      { "name": "مكرونة إيطالي 400 جم", "oldPrice": 24, "newPrice": 18, "unit": "كيس", "img": null }
+    ]
+  }
+}

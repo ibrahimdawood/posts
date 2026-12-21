@@ -399,6 +399,65 @@
       opacity: 1;
       transform: translateY(0);
     }
+
+    .save-status {
+      font-size: 12px;
+      font-weight: 700;
+      color: #86efac;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 6px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 460px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .modal h3 {
+      margin: 0 0 8px;
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .modal p {
+      margin: 0 0 12px;
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+      justify-content: flex-end;
+    }
   </style>
 </head>
 <body>
@@ -417,14 +476,16 @@
     </div>
 
     <div class="top-actions">
-      <button class="btn btn-secondary" id="exportDataBtn">💾 حفظ ملف بيانات</button>
+      <span class="save-status" id="saveStatus">● محفوظ تلقائيًا</span>
+      <button class="btn btn-secondary" id="syncModalBtn">☁️ حفظ على الموقع</button>
+      <button class="btn btn-secondary" id="exportDataBtn">💾 تحميل نسخة</button>
       <label class="btn btn-secondary" style="cursor:pointer;">
-        📂 استرجاع ملف
+        📂 استرجاع
         <input type="file" id="importDataInput" accept=".json,application/json" hidden />
       </label>
       <button class="btn btn-secondary" id="copyCaptionBtn">نسخ كابشن</button>
-      <button class="btn btn-secondary" id="resetBtn">استعادة الافتراضي</button>
-      <button class="btn btn-primary" id="downloadBtn">⬇ تحميل الصورة PNG</button>
+      <button class="btn btn-secondary" id="resetBtn">افتراضي</button>
+      <button class="btn btn-primary" id="downloadBtn">⬇ تحميل PNG</button>
     </div>
   </header>
 
@@ -507,6 +568,34 @@
 
   <div class="toast" id="toast">تم التنفيذ بنجاح ✓</div>
 
+  <div class="modal-backdrop" id="syncModal">
+    <div class="modal">
+      <h3>☁️ حفظ البيانات الأساسية وآخر تعديل على الموقع</h3>
+      <p>
+        كل تعديلاتك بتتحفظ <strong>تلقائيًا</strong> على نفس الجهاز. لو عايز تحفظها مباشرة على موقع
+        <strong>ibrahimdawood.github.io/posts</strong> عشان تظهر على أي جهاز وموبايل، اكتب الـ Token الخاص بحسابك على GitHub (بيتحفظ في متصفحك فقط ومش بيظهر للناس).
+      </p>
+      <label class="field">
+        المستودع (Repo)
+        <input type="text" id="ghRepo" value="ibrahimdawood/posts" />
+      </label>
+      <label class="field">
+        مسار الملف
+        <input type="text" id="ghPath" value="data.json" />
+      </label>
+      <label class="field">
+        GitHub Personal Access Token (صلاحية Contents: Read & Write)
+        <input type="text" id="ghToken" placeholder="ghp_... أو github_pat_..." />
+      </label>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" id="pullRemoteBtn" type="button">↻ تحميل آخر نسخة من الموقع</button>
+        <button class="btn btn-secondary" id="downloadDataJsonBtn" type="button">⬇ تحميل data.json</button>
+        <button class="btn btn-secondary" id="closeSyncModalBtn" type="button">إغلاق</button>
+        <button class="btn btn-primary" id="pushRemoteBtn" type="button">☁️ حفظ على GitHub الآن</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const THEMES = [
       {
@@ -579,28 +668,178 @@
     };
 
     const STORAGE_KEY = 'arwa_market_studio_v1';
+    const GH_SETTINGS_KEY = 'arwa_market_gh_settings_v1';
     let state = loadState();
     const imageCache = new Map();
 
     const canvas = document.getElementById('previewCanvas');
     const ctx = canvas.getContext('2d');
 
+    function updateSaveStatus(label) {
+      const el = document.getElementById('saveStatus');
+      if (!el) return;
+      el.textContent = label;
+    }
+
+    function formatTimeNow() {
+      return new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return structuredClone(DEFAULT_STATE);
+        if (!raw) return { ...structuredClone(DEFAULT_STATE), updatedAt: '' };
         const parsed = JSON.parse(raw);
         return { ...structuredClone(DEFAULT_STATE), ...parsed };
       } catch {
-        return structuredClone(DEFAULT_STATE);
+        return { ...structuredClone(DEFAULT_STATE), updatedAt: '' };
       }
     }
 
-    function saveState() {
+    function saveState(touchTimestamp = true) {
       try {
+        if (touchTimestamp) {
+          state.updatedAt = new Date().toISOString();
+        }
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        updateSaveStatus(`✓ محفوظ تلقائيًا ${formatTimeNow()}`);
       } catch {
-        // Ignore quota errors if large images are uploaded
+        updateSaveStatus('⚠ الذاكرة ممتلئة — حمّل data.json');
+      }
+    }
+
+    function buildPayload() {
+      return {
+        app: 'arwa-market-studio',
+        version: 1,
+        updatedAt: state.updatedAt || new Date().toISOString(),
+        data: state
+      };
+    }
+
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+
+    function downloadDataJson(filename = 'data.json') {
+      const blob = new Blob([JSON.stringify(buildPayload(), null, 2)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    async function loadRemoteData(force = false) {
+      if (!location.protocol.startsWith('http')) return false;
+      try {
+        const res = await fetch(`./data.json?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) return false;
+        const payload = await res.json();
+        const incoming = payload && payload.data ? payload.data : payload;
+        if (!incoming || !Array.isArray(incoming.products)) return false;
+
+        const remoteTime = Date.parse(payload.updatedAt || incoming.updatedAt || '') || 0;
+        const localTime = Date.parse(state.updatedAt || '') || 0;
+
+        if (force || !state.updatedAt || remoteTime > localTime) {
+          state = { ...structuredClone(DEFAULT_STATE), ...incoming, updatedAt: payload.updatedAt || incoming.updatedAt || new Date().toISOString() };
+          imageCache.clear();
+          saveState(false);
+          renderThemes();
+          renderProductsEditor();
+          syncTopFields();
+          updateSaveStatus('✓ تم التحميل من الموقع');
+          return true;
+        }
+      } catch {
+        // Offline or no data.json yet
+      }
+      return false;
+    }
+
+    function loadGhSettings() {
+      try {
+        return JSON.parse(localStorage.getItem(GH_SETTINGS_KEY) || '{}');
+      } catch {
+        return {};
+      }
+    }
+
+    function saveGhSettings() {
+      const settings = {
+        repo: document.getElementById('ghRepo').value.trim(),
+        path: document.getElementById('ghPath').value.trim() || 'data.json',
+        token: document.getElementById('ghToken').value.trim()
+      };
+      localStorage.setItem(GH_SETTINGS_KEY, JSON.stringify(settings));
+      return settings;
+    }
+
+    async function pushToGitHub() {
+      const { repo, path, token } = saveGhSettings();
+      if (!repo || !repo.includes('/')) {
+        showToast('اكتب اسم المستودع بالشكل: ibrahimdawood/posts');
+        return;
+      }
+      if (!token) {
+        showToast('أدخل GitHub Token أو اضغط تحميل data.json');
+        return;
+      }
+
+      const pushBtn = document.getElementById('pushRemoteBtn');
+      const oldText = pushBtn.textContent;
+      pushBtn.disabled = true;
+      pushBtn.textContent = 'جاري الحفظ...';
+
+      try {
+        state.updatedAt = new Date().toISOString();
+        saveState(false);
+
+        const apiUrl = `https://api.github.com/repos/${repo}/contents/${path}`;
+        const headers = {
+          'Authorization': `Bearer ${token}`,
+          'Accept': 'application/vnd.github+json',
+          'Content-Type': 'application/json'
+        };
+
+        let sha = null;
+        const checkRes = await fetch(apiUrl, { headers });
+        if (checkRes.ok) {
+          const existing = await checkRes.json();
+          sha = existing.sha || null;
+        }
+
+        const content = utf8ToBase64(JSON.stringify(buildPayload(), null, 2));
+        const body = {
+          message: `تحديث بيانات أروى ماركت (${new Date().toLocaleString('ar-EG')})`,
+          content
+        };
+        if (sha) body.sha = sha;
+
+        const putRes = await fetch(apiUrl, {
+          method: 'PUT',
+          headers,
+          body: JSON.stringify(body)
+        });
+
+        if (!putRes.ok) {
+          const err = await putRes.json().catch(() => ({}));
+          throw new Error(err.message || `HTTP ${putRes.status}`);
+        }
+
+        updateSaveStatus('✓ محفوظ على GitHub');
+        showToast('تم حفظ البيانات على الموقع بنجاح ✓');
+        document.getElementById('syncModal').classList.remove('open');
+      } catch (err) {
+        showToast(`فشل الحفظ: ${err.message}`);
+      } finally {
+        pushBtn.disabled = false;
+        pushBtn.textContent = oldText;
       }
     }
 
@@ -1109,8 +1348,8 @@
       document.getElementById('captionOutput').value = lines.join('\n');
     }
 
-    async function render() {
-      saveState();
+    async function render(touchTimestamp = true) {
+      saveState(touchTimestamp);
       updateCaption();
       if (state.mode === 'cover') await renderCover();
       else await renderPost();
@@ -1298,21 +1537,41 @@
       });
 
       document.getElementById('exportDataBtn').addEventListener('click', () => {
-        const payload = {
-          app: 'arwa-market-studio',
-          version: 1,
-          exportedAt: new Date().toISOString(),
-          data: state
-        };
-        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
         const dateStamp = new Date().toISOString().slice(0, 10);
-        a.href = url;
-        a.download = `arwa-market-backup-${dateStamp}.json`;
-        a.click();
-        URL.revokeObjectURL(url);
-        showToast('تم حفظ ملف البيانات الدائم ✓');
+        downloadDataJson(`arwa-market-backup-${dateStamp}.json`);
+        showToast('تم تحميل نسخة البيانات ✓');
+      });
+
+      const ghSettings = loadGhSettings();
+      if (ghSettings.repo) document.getElementById('ghRepo').value = ghSettings.repo;
+      if (ghSettings.path) document.getElementById('ghPath').value = ghSettings.path;
+      if (ghSettings.token) document.getElementById('ghToken').value = ghSettings.token;
+
+      const syncModal = document.getElementById('syncModal');
+      document.getElementById('syncModalBtn').addEventListener('click', () => {
+        syncModal.classList.add('open');
+      });
+      document.getElementById('closeSyncModalBtn').addEventListener('click', () => {
+        saveGhSettings();
+        syncModal.classList.remove('open');
+      });
+      syncModal.addEventListener('click', e => {
+        if (e.target === syncModal) syncModal.classList.remove('open');
+      });
+      document.getElementById('pushRemoteBtn').addEventListener('click', pushToGitHub);
+      document.getElementById('downloadDataJsonBtn').addEventListener('click', () => {
+        downloadDataJson('data.json');
+        showToast('تم تحميل data.json — ارفعه في مستودع posts');
+      });
+      document.getElementById('pullRemoteBtn').addEventListener('click', async () => {
+        const ok = await loadRemoteData(true);
+        if (ok) {
+          await render(false);
+          showToast('تم تحميل آخر نسخة من الموقع ✓');
+          syncModal.classList.remove('open');
+        } else {
+          showToast('لا يوجد ملف data.json منشور على الموقع بعد');
+        }
       });
 
       document.getElementById('importDataInput').addEventListener('change', e => {
@@ -1370,10 +1629,11 @@
       if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       }
+      await loadRemoteData(false);
       if (document.fonts && document.fonts.ready) {
         await document.fonts.ready;
       }
-      render();
+      render(false);
     }
 
     init();
