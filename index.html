@@ -164,13 +164,204 @@
       margin: 0 auto;
     }
 
-    @media (max-width: 1060px) {
-      .layout { grid-template-columns: 1fr; padding: 12px; gap: 14px; }
+    .mobile-nav {
+      display: none;
+    }
+
+    .caption-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mobile-only-tools {
+      display: none;
+    }
+
+    @media (max-width: 900px) {
+      body {
+        padding-bottom: calc(84px + env(safe-area-inset-bottom));
+      }
+
+      .layout {
+        grid-template-columns: 1fr;
+        padding: 10px 10px 18px;
+        gap: 12px;
+      }
+
+      header.topbar {
+        position: sticky;
+        top: 0;
+        padding: 10px 12px;
+        gap: 10px;
+      }
+
+      .brand-title {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .brand-title-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .logo-badge {
+        width: 36px;
+        height: 36px;
+        font-size: 17px;
+        border-radius: 10px;
+      }
+
+      .brand-title h1 { font-size: 15px; }
+      .brand-title p { display: none; }
+
+      .tabs {
+        width: 100%;
+      }
+
+      .tab-btn {
+        flex: 1;
+        padding: 9px 10px;
+        font-size: 12.5px;
+      }
+
+      .top-actions {
+        display: none;
+      }
+
+      .save-status {
+        font-size: 11px;
+        padding: 4px 9px;
+      }
+
+      .controls {
+        max-height: none;
+        padding: 12px;
+        border-radius: 14px;
+      }
+
+      .canvas-shell {
+        min-height: 220px;
+        padding: 10px;
+        border-radius: 14px;
+      }
+
+      .canvas-meta {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
+        font-size: 11px;
+      }
+
+      label.field input[type="text"],
+      label.field input[type="number"],
+      label.field select {
+        font-size: 16px;
+        min-height: 44px;
+        padding: 10px 12px;
+      }
+
+      .file-btn {
+        min-height: 42px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12.5px;
+      }
+
+      .theme-chip {
+        min-height: 44px;
+        font-size: 13px;
+      }
+
+      .mobile-only-tools {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+
+      .mobile-only-tools .btn {
+        justify-content: center;
+        min-height: 42px;
+        font-size: 12.5px;
+      }
+
+      /* Mobile single-tab view mode */
+      body[data-mobile-view="edit"] .preview-pane { display: none; }
+      body[data-mobile-view="preview"] .controls { display: none; }
+
+      .mobile-nav {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 6px;
+        padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+        background: rgba(11, 18, 32, 0.96);
+        border-top: 1px solid var(--border);
+        backdrop-filter: blur(12px);
+        z-index: 40;
+      }
+
+      .mnav-btn {
+        border: 1px solid transparent;
+        background: transparent;
+        color: var(--muted);
+        font-family: inherit;
+        font-size: 11.5px;
+        font-weight: 700;
+        border-radius: 11px;
+        padding: 8px 4px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+        cursor: pointer;
+        min-height: 52px;
+        justify-content: center;
+      }
+
+      .mnav-btn .ico { font-size: 17px; line-height: 1; }
+
+      .mnav-btn.active {
+        background: rgba(15, 138, 75, 0.22);
+        color: #86efac;
+        border-color: rgba(16, 185, 129, 0.45);
+      }
+
+      .mnav-btn.primary {
+        background: linear-gradient(135deg, var(--brand-orange), #ea580c);
+        color: #fff;
+      }
+
+      .toast {
+        bottom: calc(82px + env(safe-area-inset-bottom));
+        left: 12px;
+        right: 12px;
+        text-align: center;
+      }
+
+      .modal {
+        max-height: 88vh;
+        overflow-y: auto;
+      }
+
+      .modal-actions .btn {
+        flex: 1 1 45%;
+        justify-content: center;
+      }
+    }
+
+    @media (min-width: 901px) and (max-width: 1060px) {
+      .layout { grid-template-columns: 1fr; padding: 14px; gap: 14px; }
       .controls { max-height: none; }
-      header.topbar { position: static; padding: 12px; }
-      .tabs, .top-actions { width: 100%; justify-content: center; }
-      .tab-btn, .btn { flex: 1; justify-content: center; padding: 10px 12px; }
-      .canvas-shell { min-height: 260px; padding: 10px; }
     }
 
     .controls {
@@ -460,14 +651,17 @@
     }
   </style>
 </head>
-<body>
+<body data-mobile-view="edit">
   <header class="topbar">
     <div class="brand-title">
-      <div class="logo-badge">أ</div>
-      <div>
-        <h1>أروى ماركت — استوديو التصميم الجاهز</h1>
-        <p>عدّل المنتجات والأسعار وحمّل الغلاف أو البوست بجودة عالية لفيسبوك</p>
+      <div class="brand-title-left">
+        <div class="logo-badge">أ</div>
+        <div>
+          <h1>أروى ماركت — استوديو التصميم</h1>
+          <p>عدّل المنتجات والأسعار وحمّل الغلاف أو البوست بجودة عالية لفيسبوك</p>
+        </div>
       </div>
+      <span class="save-status" id="saveStatusMobile" style="display:none;">● محفوظ</span>
     </div>
 
     <div class="tabs">
@@ -546,6 +740,16 @@
         </h2>
         <div id="productsEditor"></div>
       </div>
+
+      <div class="section mobile-only-tools">
+        <button class="btn btn-secondary" id="mExportDataBtn" type="button">💾 تحميل نسخة</button>
+        <label class="btn btn-secondary" style="cursor:pointer;">
+          📂 استرجاع ملف
+          <input type="file" id="mImportDataInput" accept=".json,application/json" hidden />
+        </label>
+        <button class="btn btn-secondary" id="mCopyCaptionBtn" type="button">📝 نسخ كابشن</button>
+        <button class="btn btn-danger" id="mResetBtn" type="button">↻ افتراضي</button>
+      </div>
     </aside>
 
     <section class="preview-pane">
@@ -559,12 +763,34 @@
 
       <div class="tips">
         <div style="width:100%;">
-          <strong style="display:block;margin-bottom:6px;color:#facc15;">📝 كابشن مقترح جاهز للنشر على فيسبوك (يتحدث تلقائيًا بمنتجاتك):</strong>
+          <div class="caption-head">
+            <strong style="color:#facc15;">📝 كابشن مقترح جاهز للنشر على فيسبوك:</strong>
+            <button class="btn btn-secondary" id="inlineCopyCaptionBtn" type="button" style="padding:6px 12px;font-size:12px;">نسخ الكابشن</button>
+          </div>
           <textarea class="caption-box" id="captionOutput" readonly></textarea>
         </div>
       </div>
     </section>
   </main>
+
+  <nav class="mobile-nav" aria-label="تنقل الموبايل">
+    <button class="mnav-btn active" type="button" data-mview="edit">
+      <span class="ico">✏️</span>
+      <span>تعديل</span>
+    </button>
+    <button class="mnav-btn" type="button" data-mview="preview">
+      <span class="ico">👁</span>
+      <span>معاينة</span>
+    </button>
+    <button class="mnav-btn" type="button" id="mSaveBtn">
+      <span class="ico">☁️</span>
+      <span>حفظ</span>
+    </button>
+    <button class="mnav-btn primary" type="button" id="mDownloadBtn">
+      <span class="ico">⬇</span>
+      <span>تحميل PNG</span>
+    </button>
+  </nav>
 
   <div class="toast" id="toast">تم التنفيذ بنجاح ✓</div>
 
@@ -677,8 +903,13 @@
 
     function updateSaveStatus(label) {
       const el = document.getElementById('saveStatus');
-      if (!el) return;
-      el.textContent = label;
+      if (el) el.textContent = label;
+      const elm = document.getElementById('saveStatusMobile');
+      if (elm) {
+        elm.textContent = label.includes('محفوظ') ? '✓ محفوظ' : label.slice(0, 14);
+        if (window.innerWidth <= 900) elm.style.display = 'inline-flex';
+        else elm.style.display = 'none';
+      }
     }
 
     function formatTimeNow() {
@@ -1524,7 +1755,58 @@
         showToast('تم تحميل الصورة بجودة عالية ✓');
       });
 
-      document.getElementById('copyCaptionBtn').addEventListener('click', async () => {
+      document.getElementById('copyCaptionBtn').addEventListener('click', copyCaption);
+      document.getElementById('inlineCopyCaptionBtn').addEventListener('click', copyCaption);
+      document.getElementById('mCopyCaptionBtn').addEventListener('click', copyCaption);
+
+      // Mobile bottom navigation
+      document.querySelectorAll('.mnav-btn[data-mview]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const view = btn.dataset.mview;
+          document.body.dataset.mobileView = view;
+          document.querySelectorAll('.mnav-btn[data-mview]').forEach(b => b.classList.toggle('active', b === btn));
+          if (view === 'preview') render(false);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+
+      document.getElementById('mSaveBtn').addEventListener('click', () => {
+        document.getElementById('syncModal').classList.add('open');
+      });
+
+      document.getElementById('mDownloadBtn').addEventListener('click', () => {
+        document.getElementById('downloadBtn').click();
+      });
+
+      document.getElementById('mExportDataBtn').addEventListener('click', () => {
+        document.getElementById('exportDataBtn').click();
+      });
+
+      document.getElementById('mImportDataInput').addEventListener('change', e => {
+        const dt = new DataTransfer();
+        if (e.target.files[0]) {
+          dt.items.add(e.target.files[0]);
+          const target = document.getElementById('importDataInput');
+          target.files = dt.files;
+          target.dispatchEvent(new Event('change'));
+        }
+        e.target.value = '';
+      });
+
+      document.getElementById('mResetBtn').addEventListener('click', () => {
+        document.getElementById('resetBtn').click();
+      });
+
+      window.addEventListener('resize', () => {
+        const elm = document.getElementById('saveStatusMobile');
+        if (elm) elm.style.display = window.innerWidth <= 900 ? 'inline-flex' : 'none';
+      });
+      if (window.innerWidth <= 900) {
+        const elm = document.getElementById('saveStatusMobile');
+        if (elm) elm.style.display = 'inline-flex';
+      }
+
+      async function copyCaption() {
         const txt = document.getElementById('captionOutput').value;
         try {
           await navigator.clipboard.writeText(txt);
@@ -1534,7 +1816,7 @@
           document.execCommand('copy');
           showToast('تم نسخ الكابشن بنجاح ✓');
         }
-      });
+      }
 
       document.getElementById('exportDataBtn').addEventListener('click', () => {
         const dateStamp = new Date().toISOString().slice(0, 10);

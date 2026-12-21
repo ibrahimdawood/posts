@@ -1,4 +1,4 @@
-const CACHE_NAME = 'arwa-market-studio-v2';
+const CACHE_NAME = 'arwa-market-studio-v3';
 const ASSETS = [
   './',
   './index.html',
