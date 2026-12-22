@@ -950,8 +950,40 @@
   <main class="layout">
     <aside class="controls">
       <div class="section">
-        <h2>🎨 هوية التصميم (Themes)</h2>
+        <h2>🎨 هوية التصميم والألوان (Themes)</h2>
         <div class="themes" id="themeList"></div>
+        <div class="grid-2" style="margin-top:10px;">
+          <label class="field" style="margin-bottom:0;">
+            شكل الخلفية
+            <select id="bgPattern">
+              <option value="circles">دوائر ناعمة</option>
+              <option value="diagonal">خطوط مائلة</option>
+              <option value="waves">موجات عصرية</option>
+              <option value="dots">نقط جرافيك</option>
+              <option value="geometric">أشكال هندسية</option>
+            </select>
+          </label>
+          <label class="field" style="margin-bottom:0;">
+            شكل كروت المنتجات
+            <select id="cardStyle">
+              <option value="rounded">كروت مستديرة</option>
+              <option value="sharp">زوايا حادة</option>
+              <option value="ribbon">إطار + شريط خصم</option>
+              <option value="glass">شفاف عصري</option>
+            </select>
+          </label>
+        </div>
+        <div class="grid-2" style="margin-top:10px;align-items:center;">
+          <label class="field" style="margin-bottom:0;flex-direction:row;align-items:center;gap:8px;">
+            <input type="color" id="customPrimary" value="#0f8a4b" style="width:36px;height:32px;border:none;background:none;cursor:pointer;padding:0;" />
+            <span>لون أساسي مخصص</span>
+          </label>
+          <label class="field" style="margin-bottom:0;flex-direction:row;align-items:center;gap:8px;">
+            <input type="color" id="customAccent" value="#f97316" style="width:36px;height:32px;border:none;background:none;cursor:pointer;padding:0;" />
+            <span>لون الخصم</span>
+          </label>
+        </div>
+        <button class="btn btn-secondary" id="clearCustomColorsBtn" type="button" style="width:100%;margin-top:8px;justify-content:center;font-size:12px;padding:6px 10px;">↺ استخدام ألوان الثيم الافتراضية</button>
       </div>
 
       <div class="section">
@@ -1161,12 +1193,64 @@
         surface: '#fef3c7',
         ink: '#1f2937',
         muted: '#4b5563'
+      },
+      {
+        id: 'purple',
+        name: 'بنفسجي عصري',
+        primary: '#6d28d9',
+        primaryDark: '#3b0764',
+        accent: '#ec4899',
+        highlight: '#fde047',
+        cardBg: '#ffffff',
+        surface: '#f5f3ff',
+        ink: '#1e1b4b',
+        muted: '#4c1d95'
+      },
+      {
+        id: 'sunset',
+        name: 'غروب برتقالي',
+        primary: '#ea580c',
+        primaryDark: '#7c2d12',
+        accent: '#16a34a',
+        highlight: '#fef08a',
+        cardBg: '#ffffff',
+        surface: '#fff7ed',
+        ink: '#1c1917',
+        muted: '#57534e'
+      },
+      {
+        id: 'berry',
+        name: 'توت × نعناع',
+        primary: '#be123c',
+        primaryDark: '#4c0519',
+        accent: '#0d9488',
+        highlight: '#fde68a',
+        cardBg: '#ffffff',
+        surface: '#fff1f2',
+        ink: '#1f2937',
+        muted: '#6b7280'
+      },
+      {
+        id: 'midnight',
+        name: 'أسود × ذهبي فاخر',
+        primary: '#1f2937',
+        primaryDark: '#030712',
+        accent: '#eab308',
+        highlight: '#facc15',
+        cardBg: '#ffffff',
+        surface: '#f8fafc',
+        ink: '#0f172a',
+        muted: '#475569'
       }
     ];
 
     const DEFAULT_STATE = {
       mode: 'cover',
       themeId: 'fresh',
+      bgPattern: 'circles',
+      cardStyle: 'rounded',
+      customPrimary: null,
+      customAccent: null,
       brandName: 'أروى ماركت',
       tagline: 'كل احتياجات بيتك.. طازة وبأحسن سعر',
       headline: 'عروض الأسبوع القوية',
@@ -1451,8 +1535,23 @@
       }
     }
 
+    function darkenHex(hex, amount = 0.42) {
+      const h = (hex || '#0f8a4b').replace('#', '');
+      if (h.length !== 6) return '#064e2b';
+      const r = Math.max(0, Math.round(parseInt(h.slice(0, 2), 16) * (1 - amount)));
+      const g = Math.max(0, Math.round(parseInt(h.slice(2, 4), 16) * (1 - amount)));
+      const b = Math.max(0, Math.round(parseInt(h.slice(4, 6), 16) * (1 - amount)));
+      return '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
+    }
+
     function getTheme() {
-      return THEMES.find(t => t.id === state.themeId) || THEMES[0];
+      const base = THEMES.find(t => t.id === state.themeId) || THEMES[0];
+      return {
+        ...base,
+        primary: state.customPrimary || base.primary,
+        primaryDark: state.customPrimary ? darkenHex(state.customPrimary, 0.48) : base.primaryDark,
+        accent: state.customAccent || base.accent
+      };
     }
 
     function showToast(msg) {
@@ -1579,33 +1678,55 @@
     }
 
     function drawProductCard(x, y, w, h, product, img, theme, compact = false, heroMode = false) {
+      const style = state.cardStyle || 'rounded';
+      const isSharp = style === 'sharp';
+      const isRibbon = style === 'ribbon';
+      const isGlass = style === 'glass';
+      const radius = isSharp ? 4 : (compact ? 18 : 22);
+
       ctx.save();
-      roundRect(ctx, x, y, w, h, compact ? 18 : 22);
-      ctx.fillStyle = theme.cardBg;
-      ctx.shadowColor = 'rgba(15, 23, 42, 0.14)';
-      ctx.shadowBlur = 18;
+      roundRect(ctx, x, y, w, h, radius);
+      ctx.fillStyle = isGlass ? 'rgba(255, 255, 255, 0.90)' : theme.cardBg;
+      ctx.shadowColor = isGlass ? 'rgba(0, 0, 0, 0.25)' : 'rgba(15, 23, 42, 0.14)';
+      ctx.shadowBlur = isGlass ? 24 : 18;
       ctx.shadowOffsetY = 6;
       ctx.fill();
       ctx.shadowBlur = 0;
       ctx.shadowOffsetY = 0;
 
-      ctx.strokeStyle = '#e2e8f0';
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = isRibbon ? theme.accent : (isGlass ? 'rgba(255,255,255,0.9)' : '#e2e8f0');
+      ctx.lineWidth = isRibbon ? 4 : (isGlass ? 3 : 2);
       ctx.stroke();
 
       const disc = discountPercent(product.oldPrice, product.newPrice);
       const mini = !heroMode && (h < 210 || w < 210);
       if (disc > 0) {
-        const bw = heroMode ? 124 : (mini ? 62 : (compact ? 80 : 94));
-        const bh = heroMode ? 46 : (mini ? 24 : (compact ? 30 : 36));
-        roundRect(ctx, x + (heroMode ? 18 : 8), y + (heroMode ? 18 : 8), bw, bh, bh / 2);
-        ctx.fillStyle = theme.accent;
-        ctx.fill();
-        ctx.fillStyle = '#ffffff';
-        ctx.font = `800 ${heroMode ? 24 : (mini ? 13 : (compact ? 16 : 19))}px 'Cairo', sans-serif`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(heroMode ? `خصم ${disc}%` : `-${disc}%`, x + (heroMode ? 18 : 8) + bw / 2, y + (heroMode ? 18 : 8) + bh / 2 + 1);
+        if (isRibbon) {
+          ctx.save();
+          roundRect(ctx, x, y, w, h, radius);
+          ctx.clip();
+          ctx.translate(x + 34, y + 34);
+          ctx.rotate(-Math.PI / 4);
+          ctx.fillStyle = theme.accent;
+          ctx.fillRect(-72, -16, 144, 32);
+          ctx.fillStyle = '#ffffff';
+          ctx.font = `900 ${mini ? 12 : 16}px 'Cairo', sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(`خصم ${disc}%`, 0, 1);
+          ctx.restore();
+        } else {
+          const bw = heroMode ? 124 : (mini ? 62 : (compact ? 80 : 94));
+          const bh = heroMode ? 46 : (mini ? 24 : (compact ? 30 : 36));
+          roundRect(ctx, x + (heroMode ? 18 : 8), y + (heroMode ? 18 : 8), bw, bh, isSharp ? 4 : bh / 2);
+          ctx.fillStyle = theme.accent;
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = `800 ${heroMode ? 24 : (mini ? 13 : (compact ? 16 : 19))}px 'Cairo', sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(heroMode ? `خصم ${disc}%` : `-${disc}%`, x + (heroMode ? 18 : 8) + bw / 2, y + (heroMode ? 18 : 8) + bh / 2 + 1);
+        }
       }
 
       // Image zone — dynamically enlarged to fill space when 1 or 2 products
@@ -1682,6 +1803,7 @@
     }
 
     function drawBackgroundPattern(w, h, theme) {
+      const pattern = state.bgPattern || 'circles';
       const grad = ctx.createLinearGradient(0, 0, w, h);
       grad.addColorStop(0, theme.primary);
       grad.addColorStop(0.55, theme.primaryDark);
@@ -1689,22 +1811,105 @@
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, w, h);
 
-      // Decorative soft circles
       ctx.save();
-      ctx.globalAlpha = 0.09;
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.arc(w * 0.12, h * 0.15, Math.min(w, h) * 0.38, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.beginPath();
-      ctx.arc(w * 0.88, h * 0.9, Math.min(w, h) * 0.45, 0, Math.PI * 2);
-      ctx.fill();
+      if (pattern === 'diagonal') {
+        ctx.globalAlpha = 0.08;
+        ctx.fillStyle = '#ffffff';
+        const step = 92;
+        for (let i = -h; i < w + h; i += step) {
+          ctx.beginPath();
+          ctx.moveTo(i, 0);
+          ctx.lineTo(i + 34, 0);
+          ctx.lineTo(i + 34 - h * 0.42, h);
+          ctx.lineTo(i - h * 0.42, h);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.globalAlpha = 0.14;
+        ctx.fillStyle = theme.accent;
+        ctx.beginPath();
+        ctx.moveTo(w * 0.65, 0);
+        ctx.lineTo(w * 0.78, 0);
+        ctx.lineTo(w * 0.56, h);
+        ctx.lineTo(w * 0.43, h);
+        ctx.closePath();
+        ctx.fill();
+      } else if (pattern === 'waves') {
+        ctx.globalAlpha = 0.11;
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.moveTo(0, h * 0.68);
+        ctx.bezierCurveTo(w * 0.25, h * 0.52, w * 0.55, h * 0.88, w, h * 0.62);
+        ctx.lineTo(w, h);
+        ctx.lineTo(0, h);
+        ctx.closePath();
+        ctx.fill();
 
-      ctx.globalAlpha = 0.07;
-      ctx.fillStyle = theme.highlight;
-      ctx.beginPath();
-      ctx.arc(w * 0.52, h * -0.1, Math.min(w, h) * 0.35, 0, Math.PI * 2);
-      ctx.fill();
+        ctx.globalAlpha = 0.1;
+        ctx.fillStyle = theme.highlight;
+        ctx.beginPath();
+        ctx.moveTo(0, h * 0.2);
+        ctx.bezierCurveTo(w * 0.3, h * 0.02, w * 0.65, h * 0.36, w, h * 0.12);
+        ctx.lineTo(w, 0);
+        ctx.lineTo(0, 0);
+        ctx.closePath();
+        ctx.fill();
+      } else if (pattern === 'dots') {
+        ctx.globalAlpha = 0.12;
+        ctx.fillStyle = '#ffffff';
+        const gap = 46;
+        for (let y = 20; y < h; y += gap) {
+          for (let x = 20; x < w; x += gap) {
+            ctx.beginPath();
+            ctx.arc(x, y, 4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        ctx.globalAlpha = 0.12;
+        ctx.fillStyle = theme.highlight;
+        ctx.beginPath();
+        ctx.arc(w * 0.88, h * 0.16, Math.min(w, h) * 0.28, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (pattern === 'geometric') {
+        ctx.globalAlpha = 0.1;
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(w * 0.38, 0);
+        ctx.lineTo(w * 0.16, h * 0.55);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.globalAlpha = 0.13;
+        ctx.fillStyle = theme.accent;
+        ctx.beginPath();
+        ctx.moveTo(w, h);
+        ctx.lineTo(w * 0.62, h);
+        ctx.lineTo(w * 0.86, h * 0.35);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.globalAlpha = 0.08;
+        ctx.strokeStyle = theme.highlight;
+        ctx.lineWidth = 6;
+        ctx.strokeRect(w * 0.44, h * 0.14, 150, 150);
+      } else {
+        // Default: soft circles
+        ctx.globalAlpha = 0.09;
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(w * 0.12, h * 0.15, Math.min(w, h) * 0.38, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(w * 0.88, h * 0.9, Math.min(w, h) * 0.45, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.globalAlpha = 0.07;
+        ctx.fillStyle = theme.highlight;
+        ctx.beginPath();
+        ctx.arc(w * 0.52, h * -0.1, Math.min(w, h) * 0.35, 0, Math.PI * 2);
+        ctx.fill();
+      }
       ctx.restore();
     }
 
@@ -1975,6 +2180,12 @@
         btn.innerHTML = `<span class="swatch" style="background:linear-gradient(135deg, ${t.primary}, ${t.accent});"></span><span>${t.name}</span>`;
         btn.onclick = () => {
           state.themeId = t.id;
+          state.customPrimary = null;
+          state.customAccent = null;
+          const cp = document.getElementById('customPrimary');
+          const ca = document.getElementById('customAccent');
+          if (cp) cp.value = t.primary;
+          if (ca) ca.value = t.accent;
           renderThemes();
           render();
         };
@@ -2245,6 +2456,52 @@
         showToast(`تم تحديد أول ${Math.min(val, state.products.length)} منتج فقط ✓`);
       });
 
+      const bgPat = document.getElementById('bgPattern');
+      if (bgPat) {
+        bgPat.value = state.bgPattern || 'circles';
+        bgPat.addEventListener('change', e => {
+          state.bgPattern = e.target.value;
+          render();
+        });
+      }
+
+      const cardSty = document.getElementById('cardStyle');
+      if (cardSty) {
+        cardSty.value = state.cardStyle || 'rounded';
+        cardSty.addEventListener('change', e => {
+          state.cardStyle = e.target.value;
+          render();
+        });
+      }
+
+      const cp = document.getElementById('customPrimary');
+      const ca = document.getElementById('customAccent');
+      if (cp) {
+        cp.value = state.customPrimary || getTheme().primary;
+        cp.addEventListener('input', e => {
+          state.customPrimary = e.target.value;
+          render();
+        });
+      }
+      if (ca) {
+        ca.value = state.customAccent || getTheme().accent;
+        ca.addEventListener('input', e => {
+          state.customAccent = e.target.value;
+          render();
+        });
+      }
+      const clearCustom = document.getElementById('clearCustomColorsBtn');
+      if (clearCustom) {
+        clearCustom.addEventListener('click', () => {
+          state.customPrimary = null;
+          state.customAccent = null;
+          if (cp) cp.value = getTheme().primary;
+          if (ca) ca.value = getTheme().accent;
+          render();
+          showToast('تمت العودة لألوان الثيم ✓');
+        });
+      }
+
       document.getElementById('uiThemeToggle').addEventListener('click', toggleUiTheme);
       document.getElementById('uiThemeToggleMobile').addEventListener('click', toggleUiTheme);
 
@@ -2437,6 +2694,14 @@
       if (maxSel) {
         maxSel.value = String(state.maxInImage === undefined ? '4' : state.maxInImage);
       }
+      const bgPat = document.getElementById('bgPattern');
+      if (bgPat) bgPat.value = state.bgPattern || 'circles';
+      const cardSty = document.getElementById('cardStyle');
+      if (cardSty) cardSty.value = state.cardStyle || 'rounded';
+      const cp = document.getElementById('customPrimary');
+      if (cp) cp.value = state.customPrimary || getTheme().primary;
+      const ca = document.getElementById('customAccent');
+      if (ca) ca.value = state.customAccent || getTheme().accent;
       updateProductSummary();
     }
 
